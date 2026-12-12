@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="今天中午吃什麼？隨機抽選午餐、預算與推薦理由。">
+  <title>午餐靈感所｜今天中午吃什麼？</title>
+  <style>
+    :root {
+      --bg: #f5f7fb; --panel: #fff; --text: #182230; --muted: #667085;
+      --primary: #6757d9; --primary-dark: #5142bf; --accent: #ffb454;
+      --line: #e7eaf1; --shadow: 0 18px 45px rgba(31, 41, 55, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at 10% 5%, #eeeaff 0, transparent 28%),
+                  radial-gradient(circle at 95% 20%, #fff0db 0, transparent 25%), var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+    button, select { font: inherit; }
+    .container { width: min(1080px, 92%); margin: 0 auto; padding: 42px 0 60px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:34px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:.04em; }
+    .brand-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; background:#fff; box-shadow:var(--shadow); font-size:22px; }
+    .date { color:var(--muted); font-size:14px; }
+    .hero { text-align:center; margin: 30px auto 34px; max-width:680px; }
+    .eyebrow { display:inline-block; padding:7px 13px; border-radius:99px; background:#eeeaff; color:var(--primary); font-size:13px; font-weight:700; }
+    h1 { font-size:clamp(32px, 5vw, 52px); line-height:1.15; margin:17px 0 12px; letter-spacing:-.04em; }
+    .hero p { color:var(--muted); margin:0; line-height:1.8; }
+    .layout { display:grid; grid-template-columns: .82fr 1.18fr; gap:22px; align-items:stretch; }
+    .panel { background:var(--panel); border:1px solid rgba(231,234,241,.8); border-radius:24px; padding:25px; box-shadow:var(--shadow); }
+    .panel h2 { margin:0 0 20px; font-size:19px; }
+    .field { margin:17px 0; }
+    .field label { display:block; margin-bottom:9px; font-size:14px; font-weight:700; }
+    select { width:100%; border:1px solid var(--line); background:#fbfcff; border-radius:12px; padding:13px 14px; color:var(--text); outline:none; }
+    select:focus { border-color:var(--primary); box-shadow:0 0 0 3px #6757d922; }
+    .hint { color:var(--muted); font-size:12px; margin-top:7px; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:24px; }
+    button { cursor:pointer; border:0; border-radius:13px; padding:13px 16px; font-weight:750; transition:transform .15s, background .15s; }
+    button:hover { transform:translateY(-2px); }
+    .primary { color:#fff; background:var(--primary); }
+    .primary:hover { background:var(--primary-dark); }
+    .secondary { color:var(--primary); background:#f0eeff; }
+    .result { display:flex; flex-direction:column; min-height:100%; }
+    .result-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .result-top h2 { margin:0; }
+    .tag { background:#fff3df; color:#a65c00; border-radius:99px; padding:7px 11px; font-size:12px; font-weight:750; }
+    .dish { margin:22px 0 18px; padding:27px; border-radius:19px; background:linear-gradient(135deg,#f1efff,#fff8ed); text-align:center; }
+    .dish-emoji { font-size:58px; line-height:1.3; }
+    .dish h3 { font-size:30px; margin:10px 0 7px; }
+    .dish p { color:var(--muted); margin:0; line-height:1.6; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .stat { background:#fafbfe; border:1px solid var(--line); padding:14px 12px; border-radius:14px; }
+    .stat span { display:block; color:var(--muted); font-size:12px; margin-bottom:6px; }
+    .stat strong { font-size:17px; }
+    .reason { margin-top:18px; padding:15px 16px; border-left:3px solid var(--accent); background:#fffbf4; border-radius:0 12px 12px 0; line-height:1.65; font-size:14px; }
+    .result-actions { margin-top:auto; padding-top:20px; display:flex; gap:10px; }
+    .result-actions button { flex:1; }
+    .list-section { margin-top:24px; }
+    .list-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+    .list-head h2 { margin:0; font-size:18px; }
+    .list-head span { color:var(--muted); font-size:13px; }
+    .options { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .option { background:#fff; border:1px solid var(--line); border-radius:17px; padding:16px; box-shadow:0 8px 22px rgba(31,41,55,.04); }
+    .option .emoji { font-size:27px; }
+    .option h3 { font-size:15px; margin:8px 0 5px; }
+    .option p { color:var(--muted); font-size:12px; margin:0; }
+    .option strong { display:block; margin-top:12px; font-size:14px; color:var(--primary); }
+    footer { text-align:center; color:var(--muted); font-size:12px; margin-top:35px; line-height:1.8; }
+    @media (max-width:760px) {
+      .container { padding-top:25px; } header { margin-bottom:20px; }
+      .layout { grid-template-columns:1fr; } .options { grid-template-columns:1fr 1fr; }
+      .panel { padding:20px; } .stats { gap:7px; } .stat { padding:12px 9px; }
+    }
+    @media (max-width:420px) { .options { grid-template-columns:1fr; } .date { display:none; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="brand"><span class="brand-icon">🍱</span><span>午餐靈感所</span></div>
+      <div class="date" id="today"></div>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow">LUNCH DECISION MAKER</span>
+      <h1>今天中午，<br>吃點什麼好？</h1>
+      <p>選好你的預算與口味，剩下的交給午餐靈感所。<br>按一下，幫你從選項中抽出今日午餐！</p>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <h2>🎛️ 設定你的午餐條件</h2>
+        <div class="field">
+          <label for="budget">每人預算</label>
+          <select id="budget">
+            <option value="100">NT$100 以下</option>
+            <option value="150" selected>NT$150 以下</option>
+            <option value="200">NT$200 以下</option>
+            <option value="300">NT$300 以下</option>
+            <option value="999">不限預算</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="category">今天想吃哪一類？</label>
+          <select id="category">
+            <option value="all">都可以，給我驚喜</option>
+            <option value="rice">飯類／便當</option>
+            <option value="noodle">麵食</option>
+            <option value="light">清爽／健康</option>
+            <option value="comfort">療癒美食</option>
+            <option value="fast">快速方便</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mood">今天的用餐心情</label>
+          <select id="mood">
+            <option value="all">沒有特別限制</option>
+            <option value="full">想吃飽一點</option>
+            <option value="light">想清爽無負擔</option>
+            <option value="quick">想快速解決</option>
+          </select>
+          <div class="hint">價格為示意估算，實際依店家與地區為準。</div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="drawBtn">🎲 幫我抽午餐</button>
+          <button class="secondary" id="surpriseBtn">✨ 完全隨機</button>
+        </div>
+      </div>
+
+      <div class="panel result" aria-live="polite">
+        <div class="result-top">
+          <h2>今日推薦</h2>
+          <span class="tag" id="resultTag">等待抽選</span>
+        </div>
+        <div class="dish">
+          <div class="dish-emoji" id="dishEmoji">🤔</div>
+          <h3 id="dishName">午餐吃什麼？</h3>
+          <p id="dishDesc">設定條件後，按下「幫我抽午餐」吧！</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>預估花費</span><strong id="dishPrice">—</strong></div>
+          <div class="stat"><span>準備時間</span><strong id="dishTime">—</strong></div>
+          <div class="stat"><span>飽足程度</span><strong id="dishFill">—</strong></div>
+        </div>
+        <div class="reason" id="reason">💡 小提醒：如果今天有特別想吃的食物，也可以多抽幾次，直到找到最對味的選擇。</div>
+        <div class="result-actions">
+          <button class="secondary" id="againBtn">再抽一次</button>
+          <button class="primary" id="copyBtn">複製推薦結果</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="list-section">
+      <div class="list-head"><h2>🍴 其他候選午餐</h2><span id="countText">依照目前條件推薦</span></div>
+      <div class="options" id="optionsList"></div>
+    </section>
+
+    <footer>
+      本網站為 GitHub 練習用前端範例｜資料由 JavaScript 本地陣列提供，不會傳送或儲存個人資料。<br>
+      價格僅供預算規劃參考，非即時店家報價。
+    </footer>
+  </main>
+
+  <script>
+    const meals = [
+      { name:"滷肉飯＋燙青菜", emoji:"🍚", price:85, time:10, fill:"高", category:"rice", mood:"full", desc:"台式經典組合，簡單又有滿足感。", reason:"價格親切、取得方便，適合想快速吃飽又不想花太多的日子。" },
+      { name:"雞腿排便當", emoji:"🍱", price:130, time:12, fill:"高", category:"rice", mood:"full", desc:"主菜搭配白飯與配菜，營養與飽足兼顧。", reason:"有主菜也有蔬菜，是穩定不踩雷的午餐選擇。" },
+      { name:"牛肉麵", emoji:"🍜", price:190, time:20, fill:"高", category:"noodle", mood:"full", desc:"熱呼呼的湯頭與牛肉，適合想好好吃一餐。", reason:"份量通常較有飽足感，適合今天需要補充能量的時候。" },
+      { name:"番茄蛋麵", emoji:"🍅", price:110, time:15, fill:"中", category:"noodle", mood:"light", desc:"酸甜番茄搭配滑嫩雞蛋，清爽又暖胃。", reason:"口味不會太厚重，預算也容易掌握。" },
+      { name:"日式咖哩飯", emoji:"🍛", price:160, time:15, fill:"高", category:"rice", mood:"full", desc:"濃郁咖哩醬汁配上白飯，療癒感滿分。", reason:"想吃點有味道又能吃飽的餐點時很適合。" },
+      { name:"健康舒肥雞餐盒", emoji:"🥗", price:150, time:12, fill:"中", category:"light", mood:"light", desc:"雞肉、蔬菜與適量澱粉，清爽均衡。", reason:"下午還有工作或會議時，清爽餐盒是不錯的選擇。" },
+      { name:"越式雞肉河粉", emoji:"🍲", price:145, time:15, fill:"中", category:"noodle", mood:"light", desc:"湯頭清香，搭配香草與米粉。", reason:"比起厚重餐點更清爽，適合想換換口味的人。" },
+      { name:"鍋貼＋酸辣湯", emoji:"🥟", price:120, time:12, fill:"高", category:"comfort", mood:"full", desc:"煎得酥香的鍋貼，搭配熱湯剛剛好。", reason:"熟悉又有滿足感，適合需要一點療癒的中午。" },
+      { name:"日式豬排丼", emoji:"🍱", price:180, time:18, fill:"高", category:"comfort", mood:"full", desc:"酥脆豬排搭配滑蛋與醬汁。", reason:"想吃得豐盛一點時，可以把它列入今日清單。" },
+      { name:"飯糰＋無糖豆漿", emoji:"🍙", price:75, time:5, fill:"中", category:"fast", mood:"quick", desc:"方便攜帶、快速享用的輕食組合。", reason:"時間有限或不想排隊時，簡單組合就能快速補充能量。" },
+      { name:"鮪魚蛋吐司", emoji:"🥪", price:70, time:8, fill:"中", category:"fast", mood:"quick", desc:"經典早餐店組合，中午吃也很方便。", reason:"價格較低、等待時間短，適合行程緊湊的日子。" },
+      { name:"韓式拌飯", emoji:"🥘", price:170, time:15, fill:"高", category:"comfort", mood:"full", desc:"多樣配料搭配辣醬，口感豐富。", reason:"蔬菜、蛋白質與米飯一次滿足，口味也很有變化。" }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let currentMeal = null;
+    const money = value => `NT$${value}`;
+
+    function getFilteredMeals() {
+      const budget = Number($("budget").value);
+      const category = $("category").value;
+      const mood = $("mood").value;
+      return meals.filter(meal =>
+        meal.price <= budget &&
+        (category === "all" || meal.category === category) &&
+        (mood === "all" || meal.mood === mood || (mood === "light" && meal.category === "light"))
+      );
+    }
+
+    function renderMeal(meal) {
+      currentMeal = meal;
+      $("dishEmoji").textContent = meal.emoji;
+      $("dishName").textContent = meal.name;
+      $("dishDesc").textContent = meal.desc;
+      $("dishPrice").textContent = money(meal.price);
+      $("dishTime").textContent = `${meal.time} 分鐘`;
+      $("dishFill").textContent = meal.fill;
+      $("reason").textContent = `💡 推薦理由：${meal.reason}`;
+      $("resultTag").textContent = "為你抽出的選擇";
+    }
+
+    function renderOptions(list) {
+      $("optionsList").innerHTML = "";
+      $("countText").textContent = `符合條件的選項共 ${list.length} 款`;
+      if (!list.length) {
+        $("optionsList").innerHTML = '<div class="option">目前沒有符合條件的餐點，試著提高預算或放寬分類吧！</div>';
+        return;
+      }
+      list.slice(0, 6).forEach(meal => {
+        const card = document.createElement("article");
+        card.className = "option";
+        const emoji = document.createElement("div"); emoji.className = "emoji"; emoji.textContent = meal.emoji;
+        const title = document.createElement("h3"); title.textContent = meal.name;
+        const desc = document.createElement("p"); desc.textContent = `${meal.time} 分鐘・飽足感${meal.fill}`;
+        const price = document.createElement("strong"); price.textContent = `約 ${money(meal.price)}`;
+        card.append(emoji, title, desc, price);
+        $("optionsList").appendChild(card);
+      });
+    }
+
+    function draw(randomize = false) {
+      const list = randomize ? meals : getFilteredMeals();
+      renderOptions(randomize ? meals : list);
+      if (!list.length) {
+        $("resultTag").textContent = "沒有符合條件的選項";
+        $("dishName").textContent = "調整一下條件吧！";
+        $("dishEmoji").textContent = "🔎";
+        $("dishDesc").textContent = "目前找不到符合預算與分類的午餐。";
+        $("dishPrice").textContent = $("dishTime").textContent = $("dishFill").textContent = "—";
+        $("reason").textContent = "💡 試著提高預算，或將餐點分類改成「都可以」。";
+        currentMeal = null;
+        return;
+      }
+      const meal = list[Math.floor(Math.random() * list.length)];
+      renderMeal(meal);
+    }
+
+    $("drawBtn").addEventListener("click", () => draw(false));
+    $("surpriseBtn").addEventListener("click", () => draw(true));
+    $("againBtn").addEventListener("click", () => draw(false));
+    ["budget", "category", "mood"].forEach(id => $(id).addEventListener("change", () => {
+      renderOptions(getFilteredMeals());
+    }));
+    $("copyBtn").addEventListener("click", async () => {
+      if (!currentMeal) return;
+      const text = `今日午餐推薦：${currentMeal.name}\n預估花費：${money(currentMeal.price)}\n準備時間：約 ${currentMeal.time} 分鐘\n推薦理由：${currentMeal.reason}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyBtn").textContent = "已複製！";
+        setTimeout(() => $("copyBtn").textContent = "複製推薦結果", 1600);
+      } catch {
+        $("copyBtn").textContent = "瀏覽器不支援複製";
+        setTimeout(() => $("copyBtn").textContent = "複製推薦結果", 1800);
+      }
+    });
+
+    const now = new Date();
+    $("today").textContent = now.toLocaleDateString("zh-TW", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
+    renderOptions(getFilteredMeals());
+    draw(false);
+  </script>
+</body>
+</html>
